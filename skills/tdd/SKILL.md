@@ -1,160 +1,88 @@
 ---
 name: tdd
-description: Apply practical, language-agnostic test-driven development when implementing observable behavior, reproducing and fixing bugs, or changing untested code where executable examples can guide the design. Use a small List → Red → Green → Refactor loop, with regression-first, characterization-first, refactoring, and spike-then-test variants. Do not use strict TDD for visual-only styling, exploratory work before behavior is understood, mechanical migrations, or documentation-only changes unless tests clarify a real contract or risk.
+description: Develop or change testable software behavior through small test-driven cycles. Use when implementing features, changing behavior, or fixing bugs where executable tests can provide useful feedback. Select tests for regression value, make the smallest clear implementation change, and improve structure while keeping the codebase green.
 ---
 
-# TDD
+# Test-Driven Development
 
-Implement software through short feedback loops that make each behavior and design decision observable.
+Use tests as fast feedback to evolve behavior and design in small, controlled steps.
 
-```text
-List → Red → Green → Refactor → Repeat
-```
+The objective is useful confidence, not more tests.
 
-Treat this as a design discipline, not merely a requirement to write tests first. Preserve the user's requested workflow and apply the strongest test-driven feedback that fits the task.
+## Observe
 
-## Choose the Operating Mode
+Before changing code:
 
-Choose the mode before editing production code.
+- inspect the existing test framework, commands, conventions, and nearby tests
+- identify the behavior being changed and how it can be observed through a stable interface
+- inspect existing tests and other verification that may already protect it
+- run the narrowest relevant tests and distinguish pre-existing failures
 
-- **Behavior change**: Use the full List → Red → Green → Refactor loop.
-- **Bug fix**: Reproduce the reported failure with a regression test, then make the smallest fix.
-- **Untested existing code**: Capture relevant current behavior with a characterization test, then add a failing test for the desired change.
-- **Pure refactoring**: Establish relevant Green coverage and refactor in small steps. Do not manufacture a failing test when observable behavior must not change.
-- **Exploration**: Run the smallest useful spike when an SDK, algorithm, or external behavior is unknown. Keep or discard the spike deliberately, then test the stable behavior before treating production work as complete.
-- **Non-behavioral work**: Skip strict TDD for visual-only styling, mechanical migrations, generated output, and documentation-only changes unless an executable check protects a real contract or risk.
+Discover project-specific test practices from the repository rather than assuming them.
 
-## Prepare
+## Decide
 
-Before starting a cycle:
+Maintain a short, provisional list of behaviors or risks that may need coverage. Add, remove, merge, or reorder items as understanding changes.
 
-1. Identify the target behavior and useful observation boundary.
-2. Inspect nearby code and tests for the established framework, naming, fixtures, doubles, and commands.
-3. Run the narrowest relevant existing tests to establish a known baseline.
-4. Create or infer a short test list of observable behaviors, including important boundaries and failures.
-5. Choose the smallest next example that will clarify the contract or force useful generalization.
+Choose one smallest useful item at a time.
 
-Do not introduce a new test framework when the repository already provides a practical one.
+Add a test only when it:
 
-If the baseline is already failing, separate pre-existing failures from failures introduced by the change. Continue only when the relevant behavior can still be isolated and verified; never report a pre-existing failure as a new Red or Green result.
+- protects meaningful behavior or risk
+- can expose a plausible regression
+- adds confidence not already provided by existing tests, types, static analysis, schemas, or other verification
 
-Write test-list items as behavior:
+Prefer tests that remain valid across behavior-preserving implementation changes.
 
-```text
-- accepts a valid identifier
-- rejects an empty identifier with a stable error code
-- preserves metadata when updating a record
-```
+Keep test complexity proportional to the risk it protects. Do not add tests merely to exercise code, mirror implementation structure, increase test counts, or raise coverage.
 
-Do not write implementation tasks such as “add an if statement,” “use a regex,” or “mock the service.” Add discoveries to the list instead of expanding the current cycle.
+## Act
 
-## Run the Cycle
+For the selected behavior, repeat **Red → Green → Refactor**.
 
-### Red: Prove the Behavior Is Missing
+### Red
 
-Write one focused executable example with one primary reason to fail. Multiple assertions are acceptable when they describe one coherent observable result.
+Write one focused test and run it before implementing the behavior.
 
-Prefer tests with:
+Red counts only when the failure demonstrates the missing or changed behavior.
 
-- a specification-like name
-- minimal relevant setup
-- explicit input and expected outcome
-- assertions on public behavior or meaningful side effects
-- failure output that explains the unmet contract
+If the test passes unexpectedly, determine whether the behavior already exists, existing verification is sufficient, or the test is ineffective.
 
-Run the narrowest relevant command and inspect the failure. Proceed only when it fails because the behavior is missing or wrong, not because of syntax, imports, setup, fixtures, or an assertion that never ran.
+For a bug fix, reproduce the regression with a failing test first.
 
-If the test passes immediately, do not force a Red by damaging working code. Determine whether the test is weak, the behavior already exists, or the reproduction conditions are incomplete. Strengthen the test, mark the behavior complete, or investigate the missing precondition as appropriate.
+### Green
 
-### Green: Satisfy the Current Contract
+Make the smallest clear production-code change that makes the new test and relevant existing tests pass.
 
-Make the smallest honest production change that satisfies the current example and preserves established behavior.
+Implement the behavior demonstrated by current tests rather than predicting future requirements.
 
-During Green:
+If reaching Green requires a large speculative change, reduce the step or reconsider the selected behavior.
 
-- keep the change local and straightforward
-- avoid unrelated cleanup and speculative options
-- tolerate temporary duplication when it keeps the step small
-- add only scaffolding required to reach the tested behavior
-- run the focused test, then relevant nearby tests
+### Refactor
 
-A narrow hardcoded implementation may be used as a temporary TDD step when the current example intentionally leaves the general rule unknown. Add the next example that forces generalization. Do not finish with a hardcoded special case when the known contract is broader.
+Refactor only while the relevant tests are Green.
 
-### Refactor: Improve Structure While Green
+Improve production and test structure without changing behavior. Remove duplication, improve names, simplify responsibilities, and remove unnecessary complexity when justified by the current design.
 
-Improve production and test code only while the relevant tests pass.
+Avoid abstractions introduced only for imagined future requirements or test machinery.
 
-Use the Green state to:
+Then choose the next valuable item and repeat.
 
-- clarify names and boundaries
-- remove meaningful duplication
-- simplify branching and state
-- separate decisions from effects
-- improve test readability and setup
-- delete premature or obsolete abstractions
+## Adapt when needed
 
-Do not change observable behavior during Refactor. If a behavior change becomes necessary, return to the test list and begin a new Red cycle.
+If the required behavior, API, or feasibility is genuinely unknown, use a small spike to learn, then return to TDD for production code.
 
-### Repeat Deliberately
+If legacy structure prevents a useful test, create the smallest safe seam or characterization test needed to begin controlled change.
 
-Mark the completed item, record new discoveries, and choose the next example. Prefer this progression when it teaches the design something useful:
+Characterization tests that preserve existing behavior do not require first demonstrating a missing behavior through Red.
 
-1. regression for a reported bug
-2. simplest representative behavior
-3. a second example that defeats a special-case implementation
-4. important boundary or failure
-5. state transition or integration edge
+## Validate
 
-Do not code every imagined case in advance. Stop when the requested contract is implemented, material risks have proportionate coverage, and remaining gaps are explicit.
+Before finishing, verify that:
 
-## Choose the Test Boundary
+- the intended behavior is protected by relevant tests
+- each added test provides distinct regression value
+- weak, redundant, or unnecessarily implementation-coupled tests were not retained
+- relevant tests pass and unnecessary production or test complexity was not introduced
 
-Choose the narrowest boundary that observes the real behavior with fast, stable, maintainable feedback. Do not default mechanically to the smallest function or to end-to-end testing.
-
-- Use **unit tests** for pure rules, parsing, validation, formatting, and state transitions.
-- Use **integration tests** for persistence semantics, transactions, serialization, file systems, framework wiring, and external adapters.
-- Use **component tests** for rendered UI behavior and interaction state.
-- Use **end-to-end tests** sparingly for critical flows or contracts that lower levels cannot establish confidently.
-
-Avoid duplicating the same assertion at every level unless the risk justifies it.
-
-Test observable outcomes such as returned values, errors, persisted state, emitted events, rendered behavior, and meaningful side effects. Avoid private methods, incidental call order, internal structure, and intermediate values unless that interaction is itself the contract.
-
-Use mocks, fakes, or stubs at slow, unstable, nondeterministic, destructive, or externally controlled boundaries. Prefer real collaborators when they are fast and reliable. Excessive internal mocking usually signals the wrong observation boundary or a dependency that should be made explicit.
-
-Keep tests repeatable and independent. Control relevant clocks, randomness, identifiers, time zones, environment, shared state, network access, and concurrency. Introduce the smallest seam needed for control; do not begin with a broad rewrite merely to make code testable.
-
-Use precise assertions by default. Keep snapshots small and intentional. Use coverage to find unexamined risk, not as a substitute for meaningful behavioral evidence.
-
-## Handle Verification Limits
-
-When a practical automated test cannot be written or run:
-
-1. Explain the concrete limitation.
-2. Perform the strongest available deterministic check.
-3. Keep the production change as small as possible.
-4. Provide the exact test or command that should be run later when known.
-5. Report the remaining verification gap without presenting the work as fully proven.
-
-Do not silently skip, disable, weaken, or rewrite an effective test merely to obtain Green. Change a test's expectation only when the intended contract changed.
-
-## Completion Contract
-
-Finish only when:
-
-- the requested observable behavior is implemented
-- bug fixes have regression coverage when practical
-- relevant focused tests pass
-- broader checks have been run in proportion to the affected boundary and risk
-- refactoring has preserved Green
-- no temporary special case violates the known contract
-- deferred cases and verification gaps are explicit
-
-Report concisely:
-
-1. the behavior implemented, fixed, or preserved
-2. the tests added or changed
-3. the commands run and their results
-4. any intentionally deferred case, remaining risk, or untested area
-
-The goal is not maximal test count or coverage. Use small executable examples to reach a correct, maintainable change with credible evidence.
+Leave the codebase Green.
