@@ -1,6 +1,6 @@
 ---
 name: context-alignment
-description: Build the minimum shared context needed before action when important intent, preferences, constraints, assumptions, or decisions exist only in the user's head. Use for interviews, brain dumps, collaborative clarification, expectation alignment, or decisions where hidden user context could materially change the outcome. Do not use for routine clarification, discoverable facts, idea generation alone, or tasks already ready to execute.
+description: Build the minimum shared context needed before action when material user-owned intent, preferences, constraints, assumptions, or decisions remain unresolved and could change what happens next. Use for interviews, brain dumps, collaborative clarification, expectation alignment, or decisions with important hidden user context. Do not use merely to summarize or hand off complete supplied context, or for routine clarification, discoverable facts, idea generation alone, or tasks already ready to execute.
 ---
 
 # Context Alignment
@@ -9,7 +9,7 @@ Build enough shared understanding to make the next action well-founded without t
 
 The goal is not a complete model of the user or subject. Resolve only context that could materially change what happens next.
 
-## Core Rules
+## Operating Principles
 
 - Absorb supplied context before asking for more. When the user brain-dumps, first organize what is already present.
 - Ask about information the user owns: intent, preferences, priorities, constraints, judgments, and decisions.
@@ -18,9 +18,9 @@ The goal is not a complete model of the user or subject. Resolve only context th
 - Shared understanding does not imply agreement. Clarified intent does not authorize actions the user did not request.
 - Prefer action or evidence over further conversation once additional answers are unlikely to change the outcome.
 
-## Align
+## Alignment Process
 
-### 1. Absorb
+### 1. Absorb Existing Context
 
 Form a working model from the conversation, supplied artifacts, and available evidence.
 
@@ -40,9 +40,11 @@ For each material unknown, decide how it should be resolved:
 
 Do not manufacture a default for missing facts or personal preferences.
 
-### 3. Ask
+### 3. Choose What to Ask Next
 
 Ask the unresolved question with the greatest effect on downstream understanding or action whose prerequisites are already clear.
+
+Prefer an explicitly unresolved objective, success criterion, or governing tradeoff over downstream choices unless it depends on another answer.
 
 Use one question when its answer may change what should be asked next or when it requires substantial thought.
 
@@ -50,7 +52,7 @@ Use a small round when multiple questions are independently answerable from the 
 
 Give relevant options, tradeoffs, or a recommendation when they help the user decide. Do not ask questions merely to continue the interview.
 
-### 4. Integrate
+### 4. Integrate the Answer
 
 Update the working model from the answer.
 
@@ -58,7 +60,7 @@ Discard planned questions that are no longer relevant. Revisit assumptions or ea
 
 Reflect important decisions, corrections, or unresolved disagreements when doing so prevents later misunderstanding. In an extended exchange, occasionally summarize what is settled and what still matters.
 
-### 5. Stop
+### 5. Stop When Action-Ready
 
 Stop aligning when the next action no longer depends on a material hidden assumption, or when further progress is better obtained through action or evidence.
 
@@ -77,7 +79,7 @@ Invite correction when the brief will become the basis for subsequent work.
 
 Do not treat the alignment itself as permission to implement, publish, persist, or otherwise take an action the user did not request.
 
-## Check
+## Decision Checks
 
 Before asking:
 
