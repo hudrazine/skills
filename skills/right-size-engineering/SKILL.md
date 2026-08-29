@@ -1,88 +1,41 @@
 ---
 name: right-size-engineering
-description: "Calibrate software engineering decisions across macro, meso, and micro perspectives so the result is complete without unsupported structure, detail, or scope. Use when requirements, architecture, design, implementation, migration, or verification may be misaligned; when local and structural approaches compete; when a decision introduces enduring commitments; or when over- or under-engineering is a material risk. Avoid for fully specified mechanical work, unconstrained exploration with no decision to make, or tasks owned by a more specific review method."
+description: "Calibrate the scale of a software engineering decision so the result is complete without unsupported structure, detail, or scope. Use when plausible approaches differ materially in scope or commitment, when purpose, ownership, and mechanism appear misaligned, or when a decision would add an enduring boundary, dependency, configuration surface, or public contract. Avoid when the work is fully specified and mechanical, or when a more specific skill already owns the problem and the solution scale is not in question."
 ---
 
 # Right-Size Engineering
 
-Make the least speculative engineering commitment that completely supports the required outcome.
+Make the least speculative engineering commitment that delivers the required outcome, preserves existing contracts, and addresses material risks.
 
-Use macro, meso, and micro as relative perspectives on the current subject, not fixed development
-phases:
+Use macro, meso, and micro as relative perspectives on the anchored subject, not as development phases:
 
-- **Macro — purpose and system effect:** outcome, users, contracts, constraints, non-goals, and
-  consequences
-- **Meso — structure and ownership:** responsibilities, boundaries, relationships, workflows,
-  dependency direction, and propagation
-- **Micro — mechanism and evidence:** behavior, state, algorithms, failure handling, configuration,
-  tests, and operational details
+- **Macro — purpose and system effect:** outcome, contract, constraint, and consequence
+- **Meso — structure and ownership:** responsibility, boundary, relationship, and propagation
+- **Micro — mechanism and evidence:** behavior, failure semantics, implementation, and verification
 
-A project, subsystem, module, API, or function can each be examined through all three perspectives.
-Do not treat a perspective as a measure of importance, change size, or permission to expand scope.
+Any subject, from a system to a function, can be examined through all three perspectives. A perspective does not indicate importance, change size, or permission to expand scope.
 
 ## Calibrate The Decision
 
-1. Identify the required outcome, current decision, hard constraints, available evidence, and
-   material uncertainty.
-2. Start at the perspective where the decision appears to belong.
-3. Inspect the nearest adjacent perspective when needed:
-   - look upward to justify purpose, scope, or enduring structure
-   - look downward to confirm feasibility, behavior, failure semantics, or verification
-4. Place the decision at the boundary that owns its consequences.
-5. Choose the least irreversible solution supported by present requirements and evidence.
+1. Anchor the subject, decision, required outcome and contracts, constraints, available evidence, and material uncertainty. Keep the subject fixed while perspectives change. If evidence changes it, state the new subject and why; do not silently promote a local question into a system-wide problem.
+2. Start at the perspective that owns the current uncertainty. Look upward only when purpose, scope, or the justification for an enduring commitment is unclear. Look downward only when feasibility, behavior, failure semantics, or verification is unclear. Traverse again only if a material mismatch remains; do not analyze all three by default.
+3. Place responsibility with the existing boundary that owns its consequences. The absence of a suitable owner is evidence of a structural gap, not automatic permission to add a boundary.
+4. Prefer a direct local solution when responsibility and consequences are local. Prefer a structural solution when local changes would duplicate policy, conflict with ownership, leave known consumers inconsistent, or fail to realize the outcome.
+5. When alternatives satisfy the outcome, contracts, risks, and existing structure equally well, prefer the less speculative and more reversible commitment. Reduce or defer structure that lacks a current requirement or is justified only by hypothetical use. Expand or verify when a required outcome, contract, consumer, or material failure or migration effect lacks an owner or concrete realization, or when confidence depends on a testable assumption.
 
-Do not perform a complete three-perspective analysis by default. Traverse only far enough to
-resolve material uncertainty or detect a plausible mismatch.
+## Validate And Stop
 
-Stop traversing perspectives when the decision is supported at its owning level and its material
-adjacent consequences are accounted for. Do not continue into hypothetical impacts.
+Check the decision in both directions:
 
-## Keep The Perspectives Aligned
+- **Top down:** each required outcome, contract, and material effect has an owner, a concrete realization, and appropriate verification.
+- **Bottom up:** each material mechanism, abstraction, boundary, dependency, or configuration surface serves a demonstrated requirement or risk.
 
-Require:
+Stop when these checks pass, adjacent consequences are addressed, the decision fits the observed structure, and further traversal would not change it. Do not continue into hypothetical impacts.
 
-- an upper-level reason for every material lower-level commitment
-- a structural owner for every cross-cutting responsibility
-- a concrete mechanism and practical evidence for every claimed behavior
-- explicit deferral when current evidence does not justify a commitment
+## Compose With The Primary Task
 
-Prefer a direct local solution when the responsibility is local. Prefer a structural solution when
-local changes would duplicate policy, expose an ownership gap, or leave the required outcome
-incomplete.
+Apply this calibration within the primary task and keep routine perspective analysis implicit. Do not produce a separate macro, meso, and micro report unless requested. Surface only mismatches that materially affect the outcome, scope, design, risk, assumptions, deferred work, or verification.
 
-## Detect Misalignment
+When implementation drift, module-boundary design, or completed-diff reduction is the primary problem, let the corresponding specialized skill own the workflow. Apply this skill alongside it only while the solution scale remains unresolved.
 
-Treat these as signs of over-engineering:
-
-- a lower-level mechanism or abstraction lacks an upper-level requirement
-- a local problem is promoted into system-wide structure without evidence
-- optionality, configuration, extension points, or layers serve only hypothetical use
-- the solution commits more boundaries or concepts than the outcome requires
-
-Treat these as signs of under-engineering:
-
-- an upper-level promise has no structural owner or concrete realization
-- a local solution leaves a known invariant, caller, workflow, or contract inconsistent
-- relevant failure, migration, compatibility, state, or operational effects are unowned
-- confidence depends on assumptions that practical verification could test
-
-Expand, reduce, or defer the decision only in response to such evidence. Do not mistake more
-engineering for completeness or less engineering for simplicity.
-
-## Composition
-
-Apply this calibration within the primary task and follow its workflow and output format.
-
-Keep routine perspective analysis implicit. Do not produce a separate macro, meso, and micro
-report or label routine reasoning with these perspectives unless requested.
-
-Surface a perspective mismatch only when it materially affects the outcome, scope, design, risk,
-assumptions, deferred work, or verification.
-
-## Keep The Responsibility Bounded
-
-Own perspective selection, cross-perspective alignment, and over- or under-engineering checks.
-
-Do not prescribe specialized requirements, architecture, boundary design, implementation, testing,
-security, performance, migration, or review methods. Apply relevant project or domain guidance
-separately when one becomes the primary task.
+Own scale selection and cross-perspective alignment; leave specialized methods to the guidance that owns them.
