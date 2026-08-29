@@ -1,144 +1,98 @@
 ---
 name: design-deep-modules
-description: Apply the Deep Modules lens to software boundary decisions so callers rely on small, stable contracts while cohesive modules hide meaningful knowledge. Use when a task materially affects what callers must know, which decisions a module owns, dependency direction, public contracts, boundary enforcement, or whether a boundary should be preserved, deepened, merged, split, or delayed. Apply alongside planning, implementation, review, refactoring, or migration guidance when boundary quality is relevant, and as the primary Skill for explicit boundary design or assessment. Avoid for deployment topology alone, general review or local changes with no boundary concern, pure simplification with no boundary concern, visual-only work, or documentation that does not define architecture or public contracts.
+description: Design or assess software module boundaries by comparing caller knowledge with the cohesive decisions hidden behind the interface. Use for module, API, or package boundary decisions; repeated caller choreography; leaked implementation knowledge; pass-through layers; or deciding whether to preserve, deepen, merge, split, or delay a boundary. Avoid for local changes without a boundary concern, deployment topology alone, general review, or abstractions justified only by hypothetical future use.
 ---
 
 # Design Deep Modules
 
-## Objective
+Design boundaries that let callers depend on a low-burden, stable contract while cohesive, change-prone decisions remain inside the module.
 
-Improve a cohesive boundary so callers rely on a small, stable contract while the module owns meaningful functionality, policy, coordination, validation, dependency handling, and change-prone decisions.
+Reduce the knowledge and coordination required of callers. Do not optimize for fewer public symbols, smaller files, more layers, or more interfaces.
 
-Apply the lens within the primary task rather than redefining it. Treat review as input to a boundary decision, not as a search for more abstractions. Recommend the smallest durable change supported by evidence.
+## Model Module Depth
 
-## Depth Standard
+Treat the interface as everything a caller must know to use the module correctly, including:
 
-Optimize for depth, not size.
-
-Judge the interface by the total knowledge required to use it correctly, including:
-
-- operations, types, events, options, and configuration
-- preconditions, side effects, failure semantics, and consistency guarantees
+- operations, data, configuration, and events
+- preconditions, failure semantics, side effects, and consistency guarantees
 - ordering, lifecycle, ownership, cleanup, and compatibility expectations
 - internal concepts or call sequences callers must reconstruct
 
-Judge the implementation by the useful, cohesive knowledge it hides. Count domain rules, workflows, algorithms, state transitions, integration differences, validation, authorization, retries, transactions, caching, observability, and recovery behavior as depth when they belong to the same abstraction.
+Treat cohesive rules, workflows, algorithms, state transitions, integration differences, validation, recovery, and external-effect handling as hidden knowledge when the module owns them.
 
-Require both depth and cohesion. Do not treat a small interface as justification for a god module, or a large file as proof that a boundary should be split.
+A module is deep when a low-burden interface hides substantial cohesive knowledge. Require both:
 
-Do not confuse a deep module with a deployment topology. Apply the lens within a process, package, library, plugin, or service boundary without using it alone to justify distribution or independent deployment.
+- a small interface is not evidence of depth when unrelated responsibilities accumulate behind it
+- a large implementation is not evidence that the boundary should be split
 
-Generalize only when current callers, repeated use, or a demonstrated change axis supports it. Prefer a focused boundary over a speculative universal interface.
+Keep consequences visible when callers must reason about them, even when their mechanics are hidden. Generalize only from current callers, repeated use, or a demonstrated change axis.
 
-## Apply The Boundary Lens
+Apply this model within a process, package, library, plugin, or service. Do not use it alone to justify distribution or independent deployment.
 
-Use these decisions inside the workflow of the primary task. When the requested outcome is a boundary design or assessment, let the lens guide the full analysis. Otherwise, inspect and surface only the boundary concerns that materially affect the requested result.
+## Observe The Boundary
 
-Do not turn every touched file, type, or dependency into a broader architecture review.
+Identify the candidate boundary, its callers, supported workflows, public entry points, and compatibility surfaces. Inspect exports, call sites, dependency direction, tests, documentation, and history only as needed to answer the boundary question. Separate observed behavior from assumptions; names and file layout do not establish a contract by themselves.
 
-### 1. Inspect Boundary Evidence
-
-Identify the candidate boundary, its callers, supported workflows, public entry points, and compatibility surfaces. Inspect repository documentation, exports, call sites, dependency direction, tests, and change history when they can answer the design question.
-
-Distinguish observed behavior from assumptions. Do not infer a public contract from naming or file layout alone.
-
-### 2. Map Interface Burden And Hidden Knowledge
-
-List what each caller must know or coordinate. Include informal contract knowledge, not only public symbols.
-
-List the decisions the module owns or should own. Group decisions that change for the same reason, and separate decisions with independent change axes.
+For representative callers, record what they must know and coordinate, including informal contract knowledge. For the module, record the decisions it owns or should own. Group decisions that change for the same reason and separate those with independent change axes.
 
 Ask:
 
 - What should callers be able to forget after crossing this boundary?
-- Which workflow, rule, or integration detail becomes private?
 - Does the interface express caller intent or expose implementation steps?
 - Do callers repeat sequencing, branching, validation, mapping, retries, transactions, cache invalidation, or cleanup?
-- Do framework, transport, persistence, UI, or vendor types leak into policy that should outlive them?
-- Are safety-relevant consequences visible even when their mechanics are hidden?
+- Do framework, transport, persistence, UI, or vendor concepts leak into policy that should outlive them?
 
-### 3. Choose A Boundary Move
+## Decide The Boundary Move
 
-Choose one primary move. Combine moves only when the evidence shows distinct boundary problems.
+Choose one primary move. Combine moves only when evidence shows distinct boundary problems.
 
-| Move       | Choose when                                                                                                                                            | Required result                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `preserve` | Existing complexity protects a contract, policy, dependency direction, external-effect seam, compatibility promise, diagnostics, or recovery behavior. | Keep the protected knowledge and explain why callers benefit from the boundary.               |
-| `deepen`   | Callers reconstruct workflow or internal decisions, the public surface is unstable, or infrastructure details leak outward.                            | Move coherent knowledge inward and expose intent-level operations with explicit consequences. |
-| `merge`    | A layer, wrapper, service, or interface mostly passes through calls and owns no distinct abstraction or contract.                                      | Remove ceremony while preserving any real translation, policy, or compatibility behavior.     |
-| `split`    | Internals have low cohesion, unrelated change axes, conflicting ownership, or independently evolving policies despite a small public surface.          | Create cohesive boundaries without making callers orchestrate the separated internals.        |
-| `delay`    | The change axis, caller need, alternative implementation, or stable contract is not yet demonstrated.                                                  | Keep the design focused and record the evidence that would justify a future abstraction.      |
+- **`preserve`**
+  - **Choose when:** Existing complexity protects a contract, policy, dependency direction, external-effect seam, compatibility promise, diagnostics, or recovery behavior.
+  - **Required result:** Keep the protected knowledge and explain how the boundary lowers caller burden.
+- **`deepen`**
+  - **Choose when:** Callers reconstruct workflow or internal decisions, the public surface changes with implementation details, or infrastructure knowledge leaks outward.
+  - **Required result:** Move cohesive knowledge inward and expose caller-intent operations with explicit consequences.
+- **`merge`**
+  - **Choose when:** A layer, wrapper, service, or interface passes through calls without owning a distinct abstraction or contract.
+  - **Required result:** Remove ceremony while preserving real translation, policy, or compatibility behavior.
+- **`split`**
+  - **Choose when:** Internals contain unrelated change axes, conflicting ownership, or independently evolving policies.
+  - **Required result:** Create cohesive boundaries without transferring internal orchestration to callers.
+- **`delay`**
+  - **Choose when:** A caller need, alternative implementation, change axis, or stable contract is not demonstrated.
+  - **Required result:** Keep the current design focused and identify the evidence that would justify reconsideration.
 
-Reject changes that merely move code, rename layers, add an interface for hypothetical variation, or reduce file count without reducing caller knowledge or protecting a real decision.
+Do not choose a move from file size, layer naming, a preferred pattern, or hypothetical variation. A change must reduce caller knowledge, protect a real decision, or separate independently changing knowledge.
 
-### 4. Define The Boundary Contract
+## Act On The Decision
 
-Define:
+Define the resulting boundary in terms of:
 
 - callers and caller-intent operations
-- formal and informal interface contract
+- visible preconditions, outcomes, errors, side effects, and consistency guarantees
 - hidden decisions and internal responsibilities
-- boundary data free of avoidable outer-framework or vendor coupling
-- dependency direction and ownership of abstractions
-- compatibility surfaces and error semantics
-- non-goals and intentionally visible consequences
+- boundary-owned data that avoids unnecessary framework or vendor coupling
+- dependency direction, compatibility surfaces, and non-goals
 
-Point dependencies toward stable policy and away from replaceable details. Let the policy owner define an abstraction only when inversion protects a real boundary, test seam, or compatibility promise.
+Point dependencies toward stable policy and away from replaceable details. Introduce an abstraction only when it protects a real boundary, test seam, or compatibility promise.
 
-### 5. Make The Boundary Enforceable
+Enforce the boundary with the strongest practical mechanism the repository already supports, such as visibility, explicit exports, package rules, dependency checks, or architecture tests. Do not add a dependency or governance layer when an existing mechanism is sufficient.
 
-Use the strongest practical mechanism already supported by the language, build, or repository: visibility controls, explicit exports, package rules, dependency constraints, architecture tests, lint rules, or focused review conventions.
+When existing callers must migrate, define the target entry point and compatibility expectations, move callers in behavior-preserving slices, and keep temporary adapters explicit and removable. Remove obsolete access paths and migration scaffolding before treating the new boundary as authoritative.
 
-Prefer machine-enforced restrictions when the repository can support them. Do not propose a new dependency or governance layer when an existing mechanism can express the contract.
+## Validate The Effect
 
-### 6. Verify The Boundary Effect
+Use evidence appropriate to the affected contract:
 
-Select only the evidence needed to show that the affected boundary contract holds. Leave test construction and the overall verification workflow to the guidance that owns the primary task.
+- compare representative callers and confirm that they know less and perform less choreography
+- check that internal concepts, private imports, forbidden dependencies, and unintended exports do not cross the boundary
+- confirm that a change along the intended internal change axis can preserve the public contract
+- verify that callers can still observe the consequences they need for correct and safe use
 
-- verify hidden rules and state transitions through the public contract
-- verify adapters at the external boundary they translate
-- verify shared public contracts across independently changing consumers and providers
-- check forbidden dependencies, private imports, cycles, and exported surfaces when they define the boundary
-- compare representative callers before and after; confirm they know less and perform less choreography
-- confirm that internal changes along the intended change axis can preserve the public contract
+If the evidence cannot distinguish shallow ceremony from protected depth, state the uncertainty or choose `delay`. Do not present an investigation target as a proven design problem.
 
-Avoid over-mocking internal collaboration. Fake or mock unstable external effects only when needed to verify policy separately from infrastructure.
+## Keep The Scope Bounded
 
-## Boundary-Specific Migration
+Apply this lens inside the primary planning, implementation, review, or refactoring task. Do not expand every touched file or dependency into an architecture review.
 
-When the primary task migrates a boundary:
-
-1. Define the target public entry point and compatibility expectations.
-2. Prevent new violations when practical without requiring the existing baseline to be clean first.
-3. Move callers in small, behavior-preserving slices.
-4. Keep temporary adapters, abstractions, or toggles explicit, owned, and removable.
-5. Remove direct internal access, obsolete entry points, and temporary machinery before making the migrated boundary authoritative.
-
-Do not propose a big-bang rewrite when a compatible incremental path can establish the same boundary. Do not leave migration scaffolding as an accidental permanent API.
-
-## Uncertainty And Stop Conditions
-
-State assumptions and offer compatible alternatives when missing evidence does not prevent a useful recommendation.
-
-Ask a targeted question before selecting or implementing a boundary change only when the answer materially affects:
-
-- supported callers or compatibility promises
-- safety, authorization, consistency, durability, or data-loss semantics
-- ownership or dependency direction
-- whether complexity is shallow ceremony or protected depth
-
-Report an investigation as a follow-up instead of a finding when evidence does not prove the problem. Preserve existing observable behavior unless the requested outcome explicitly changes the contract.
-
-## Keep The Responsibility Bounded
-
-Own decisions about caller knowledge, hidden decisions, cohesion, public surfaces, dependency direction, contract stability, and boundary enforcement.
-
-Do not own the overall change scope, implementation sequence, review format, migration program, or testing cycle. Apply the relevant task or domain guidance separately without requiring another Skill or coupling to one by name.
-
-## Composition And Reporting
-
-Follow the workflow and output format of the primary task.
-
-Keep routine boundary analysis implicit. When a boundary decision materially affects the result, make the chosen move, caller impact, supporting evidence, contract or compatibility consequences, and relevant verification or uncertainty visible.
-
-Do not require dedicated headings, classifications, or a separate architecture report unless the user requested boundary design or assessment as the primary outcome. Even then, adapt the response to the user's requested form and omit irrelevant detail.
+When the boundary decision materially affects the result, report the chosen move, caller impact, supporting evidence, contract or compatibility consequences, and relevant uncertainty. Otherwise, keep the analysis implicit and follow the primary task's requested format.
